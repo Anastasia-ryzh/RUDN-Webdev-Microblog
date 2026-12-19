@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "node --env-file=.env --watch index.ts"
+    "dev": "node --env-file=.env --watch index.ts",
+    "db:reset": "node --env-file=.env db/reset.ts"
   },
   "repository": {
     "type": "git",

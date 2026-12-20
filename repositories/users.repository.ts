@@ -1,6 +1,6 @@
 import { DatabaseError } from 'pg';
 import { pool } from '../db/pool.ts';
-import type { User, UserWriteResult } from '../types/users.types.ts';
+import type { User, UserWriteError, UserWriteResult } from '../types/users.types.ts';
 
 interface UserRow {
     id: number;
@@ -18,9 +18,18 @@ function toUser(row: UserRow): User {
     };
 }
 
-function handleWriteError(error: unknown): 'emailTaken' {
-    if (error instanceof DatabaseError && error.code === '23505') {
+function handleWriteError(error: unknown, email: string | null): UserWriteError {
+    if (!(error instanceof DatabaseError)) {
+        throw error;
+    }
+    if (error.code === '23505') {
         return 'emailTaken';
+    }
+    if (email !== null && error.code === '54000') {
+        if (error.constraint === 'users_email_key' ||
+            (error.constraint === undefined && error.routine === 'index_form_tuple_context')) {
+            return 'emailTooLong';
+        }
     }
     throw error;
 }
@@ -49,7 +58,7 @@ export async function createUser(email: string, displayName: string): Promise<Us
         );
         return toUser(result.rows[0]);
     } catch (error) {
-        return handleWriteError(error);
+        return handleWriteError(error, email);
     }
 }
 
@@ -68,7 +77,7 @@ export async function updateUser(
         );
         return result.rows.length === 0 ? null : toUser(result.rows[0]);
     } catch (error) {
-        return handleWriteError(error);
+        return handleWriteError(error, email);
     }
 }
 

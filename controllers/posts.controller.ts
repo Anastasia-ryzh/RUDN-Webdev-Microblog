@@ -88,6 +88,12 @@ export async function getPostsController(req: Request, res: Response): Promise<v
         return;
     }
 
+    const searchValues = Array.isArray(query.q) ? query.q : [query.q];
+    if (searchValues.some(value => typeof value === 'string' && value.includes('\0'))) {
+        res.status(400).json({ error: 'Параметр q не должен содержать нулевой символ' });
+        return;
+    }
+
     const q = typeof query.q === 'string' ? query.q.trim() : undefined;
     const posts = await getPosts({ authorId, q, sort }, page, limit);
     res.status(200).json(posts);

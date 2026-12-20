@@ -41,6 +41,10 @@ export async function deleteUserController(_req: Request, res: UserResponse): Pr
 export async function createUserController(req: Request, res: Response): Promise<void> {
     const input: CreateUserInput = req.body;
     const user = await createUser(input);
+    if (user === 'emailTooLong') {
+        res.status(400).json({ error: 'Email слишком длинный для сохранения' });
+        return;
+    }
     if (user === 'emailTaken') {
         res.status(409).json({ error: 'Пользователь с таким email уже существует' });
         return;
@@ -53,6 +57,10 @@ export async function updateUserController(req: Request, res: UserResponse): Pro
     const user = await updateUser(res.locals.userId, input);
     if (user === null) {
         res.status(404).json({ error: 'Пользователь не найден' });
+        return;
+    }
+    if (user === 'emailTooLong') {
+        res.status(400).json({ error: 'Email слишком длинный для сохранения' });
         return;
     }
     if (user === 'emailTaken') {

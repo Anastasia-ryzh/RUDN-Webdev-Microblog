@@ -15,4 +15,5 @@ export interface UpdateUserInput {
     displayName?: string;
 }
 
-export type UserWriteResult = User | 'emailTaken';
+export type UserWriteError = 'emailTaken' | 'emailTooLong';
+export type UserWriteResult = User | UserWriteError;

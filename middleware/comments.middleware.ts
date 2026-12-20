@@ -14,6 +14,10 @@ export function validateCommentBody(req: Request, res: Response, next: NextFunct
     }
 
     const trimmedBody = rawBody.trim();
+    if (trimmedBody.includes('\0')) {
+        res.status(400).json({ error: 'Поле body не должно содержать нулевой символ' });
+        return;
+    }
     if (!trimmedBody || Array.from(trimmedBody).length > 1000) {
         res.status(400).json({ error: 'Длина body должна быть от 1 до 1000 символов' });
         return;

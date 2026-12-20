@@ -23,6 +23,10 @@ export function validateUserBody(req: Request, res: Response, next: NextFunction
             return;
         }
         const trimmedEmail = rawEmail.trim();
+        if (trimmedEmail.includes('\0')) {
+            res.status(400).json({ error: 'Поле email не должно содержать нулевой символ' });
+            return;
+        }
         if (!isValidEmail(trimmedEmail)) {
             res.status(400).json({ error: 'Неверный формат email' });
             return;
@@ -36,6 +40,10 @@ export function validateUserBody(req: Request, res: Response, next: NextFunction
             return;
         }
         const trimmedDisplayName = rawDisplayName.trim();
+        if (trimmedDisplayName.includes('\0')) {
+            res.status(400).json({ error: 'Поле displayName не должно содержать нулевой символ' });
+            return;
+        }
         if (!trimmedDisplayName || Array.from(trimmedDisplayName).length > 50) {
             res.status(400).json({ error: 'Длина displayName должна быть от 1 до 50 символов' });
             return;

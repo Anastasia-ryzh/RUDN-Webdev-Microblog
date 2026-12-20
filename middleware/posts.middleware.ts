@@ -19,6 +19,10 @@ export function validatePostBody(req: Request, res: Response, next: NextFunction
             return;
         }
         const trimmedTitle = rawTitle.trim();
+        if (trimmedTitle.includes('\0')) {
+            res.status(400).json({ error: 'Поле title не должно содержать нулевой символ' });
+            return;
+        }
         if (!trimmedTitle || Array.from(trimmedTitle).length > 100) {
             res.status(400).json({ error: 'Длина title должна быть от 1 до 100 символов' });
             return;
@@ -32,6 +36,10 @@ export function validatePostBody(req: Request, res: Response, next: NextFunction
             return;
         }
         const trimmedBody = rawBody.trim();
+        if (trimmedBody.includes('\0')) {
+            res.status(400).json({ error: 'Поле body не должно содержать нулевой символ' });
+            return;
+        }
         if (!trimmedBody || Array.from(trimmedBody).length > 5000) {
             res.status(400).json({ error: 'Длина body должна быть от 1 до 5000 символов' });
             return;

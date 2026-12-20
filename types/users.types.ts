@@ -14,3 +14,5 @@ export interface UpdateUserInput {
     email?: string;
     displayName?: string;
 }
+
+export type UserWriteResult = User | 'emailTaken';

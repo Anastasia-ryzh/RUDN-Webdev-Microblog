@@ -1,5 +1,5 @@
 import { pool } from '../db/pool.ts';
-import type { Post } from '../types/posts.types.ts';
+import type { Post, PostFilters } from '../types/posts.types.ts';
 
 interface PostRow {
     id: number;
@@ -29,6 +29,46 @@ const postDetails = `
     JOIN users u ON u.id = p.author_id
     LEFT JOIN comments c ON c.post_id = p.id
     GROUP BY p.id, p.title, p.body, p.author_id, u.display_name, p.created_at`;
+
+const sortOrders = {
+    new: 'p.created_at DESC, p.id DESC',
+    old: 'p.created_at ASC, p.id ASC',
+    title: 'p.title ASC, p.id ASC',
+};
+
+export async function findPosts(filters: PostFilters, limit: number, offset: number): Promise<Post[]> {
+    const conditions: string[] = [];
+    const values: (number | string)[] = [];
+
+    if (filters.authorId !== undefined) {
+        values.push(filters.authorId);
+        conditions.push(`p.author_id = CAST($${values.length} AS BIGINT)`);
+    }
+
+    if (filters.q) {
+        const search = filters.q.replace(/[!%_]/g, '!$&');
+        values.push(`%${search}%`);
+        conditions.push(`p.title ILIKE $${values.length} ESCAPE '!'`);
+    }
+
+    const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const orderBy = sortOrders[filters.sort];
+    values.push(limit, offset);
+
+    const result = await pool.query<PostRow>(
+        `WITH target_post AS (
+            SELECT p.id, p.title, p.body, p.author_id, p.created_at
+            FROM posts p
+            ${where}
+            ORDER BY ${orderBy}
+            LIMIT $${values.length - 1} OFFSET $${values.length}
+        )
+        ${postDetails}
+        ORDER BY ${orderBy}`,
+        values
+    );
+    return result.rows.map(toPost);
+}
 
 export async function findPostById(id: number): Promise<Post | null> {
     const result = await pool.query<PostRow>(

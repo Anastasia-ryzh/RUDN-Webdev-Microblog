@@ -1,5 +1,10 @@
 import * as postsRepository from '../repositories/posts.repository.ts';
-import type { Post, CreatePostInput, UpdatePostInput } from '../types/posts.types.ts';
+import type { Post, PostFilters, CreatePostInput, UpdatePostInput } from '../types/posts.types.ts';
+
+export async function getPosts(filters: PostFilters, page: number, limit: number): Promise<Post[]> {
+    const offset = (page - 1) * limit;
+    return postsRepository.findPosts(filters, limit, offset);
+}
 
 export async function getPost(id: number): Promise<Post | null> {
     return postsRepository.findPostById(id);

@@ -20,3 +20,9 @@ export interface UpdatePostInput {
     title?: string;
     body?: string;
 }
+
+export interface PostFilters {
+    authorId?: number;
+    q?: string;
+    sort: 'new' | 'old' | 'title';
+}

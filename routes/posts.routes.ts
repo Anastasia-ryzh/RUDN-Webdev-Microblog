@@ -1,6 +1,7 @@
 import { Router, json } from 'express';
 import {
     validatePostId,
+    getPostsController,
     getPostByIdController,
     createPostController,
     updatePostController,
@@ -11,6 +12,7 @@ import { validatePostBody } from '../middleware/posts.middleware.ts';
 const router = Router();
 const parseJson = json();
 
+router.get('/', getPostsController);
 router.get('/:id', validatePostId, getPostByIdController);
 router.post('/', parseJson, validatePostBody, createPostController);
 router.patch('/:id', validatePostId, parseJson, validatePostBody, updatePostController);

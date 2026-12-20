@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { getPost, createPost, updatePost, deletePost } from '../services/posts.service.ts';
+import { getPost, getPosts, createPost, updatePost, deletePost } from '../services/posts.service.ts';
 import type { CreatePostInput, UpdatePostInput } from '../types/posts.types.ts';
 
 type PostResponse = Response<unknown, { postId: number }>;
@@ -51,4 +51,44 @@ export async function deletePostController(_req: Request, res: PostResponse): Pr
         return;
     }
     res.status(204).end();
+}
+
+function parsePositiveInteger(value: unknown): number | null {
+    if (typeof value !== 'string' || !/^\d+$/.test(value.trim())) {
+        return null;
+    }
+    const number = Number(value);
+    return Number.isSafeInteger(number) && number > 0 ? number : null;
+}
+
+export async function getPostsController(req: Request, res: Response): Promise<void> {
+    const query = req.query;
+    const authorId = query.authorId === undefined ? undefined : parsePositiveInteger(query.authorId);
+    if (authorId === null) {
+        res.status(400).json({ error: 'Неверный формат authorId' });
+        return;
+    }
+
+    const page = parsePositiveInteger(query.page ?? '1');
+    if (page === null) {
+        res.status(400).json({ error: 'Номер страницы должен быть целым числом от 1' });
+        return;
+    }
+
+    const limit = parsePositiveInteger(query.limit ?? '10');
+    if (limit === null || limit > 50) {
+        res.status(400).json({ error: 'Значение limit должно быть целым числом от 1 до 50' });
+        return;
+    }
+
+    const rawSort = query.sort ?? 'new';
+    const sort = typeof rawSort === 'string' ? rawSort.trim() : undefined;
+    if (sort !== 'new' && sort !== 'old' && sort !== 'title') {
+        res.status(400).json({ error: 'Значение sort должно быть new, old или title' });
+        return;
+    }
+
+    const q = typeof query.q === 'string' ? query.q.trim() : undefined;
+    const posts = await getPosts({ authorId, q, sort }, page, limit);
+    res.status(200).json(posts);
 }

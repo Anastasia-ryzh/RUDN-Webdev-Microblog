@@ -36,7 +36,7 @@ export function validateUserBody(req: Request, res: Response, next: NextFunction
             return;
         }
         const trimmedDisplayName = rawDisplayName.trim();
-        if (trimmedDisplayName.length < 1 || trimmedDisplayName.length > 50) {
+        if (!trimmedDisplayName || Array.from(trimmedDisplayName).length > 50) {
             res.status(400).json({ error: 'Длина displayName должна быть от 1 до 50 символов' });
             return;
         }

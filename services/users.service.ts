@@ -16,3 +16,7 @@ export async function createUser(input: CreateUserInput): Promise<UserWriteResul
 export async function updateUser(id: number, input: UpdateUserInput): Promise<UserWriteResult | null> {
     return usersRepository.updateUser(id, input.email ?? null, input.displayName ?? null);
 }
+
+export async function deleteUser(id: number): Promise<boolean> {
+    return usersRepository.deleteUser(id);
+}

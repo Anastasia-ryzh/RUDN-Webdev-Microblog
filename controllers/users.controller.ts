@@ -1,12 +1,13 @@
 import type { NextFunction, Request, Response } from 'express';
-import { getUsers, getUser, createUser, updateUser } from '../services/users.service.ts';
+import { getUsers, getUser, createUser, updateUser, deleteUser } from '../services/users.service.ts';
 import type { CreateUserInput, UpdateUserInput } from '../types/users.types.ts';
 
 type UserResponse = Response<unknown, { userId: number }>;
 
 export function validateUserId(req: Request, res: UserResponse, next: NextFunction): void {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) {
+    const rawId = req.params.id;
+    const id = Number(rawId);
+    if (typeof rawId !== 'string' || !/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0) {
         res.status(400).json({ error: 'Неверный формат id' });
         return;
     }
@@ -26,6 +27,15 @@ export async function getUserByIdController(_req: Request, res: UserResponse): P
         return;
     }
     res.status(200).json(user);
+}
+
+export async function deleteUserController(_req: Request, res: UserResponse): Promise<void> {
+    const deleted = await deleteUser(res.locals.userId);
+    if (!deleted) {
+        res.status(404).json({ error: 'Пользователь не найден' });
+        return;
+    }
+    res.status(204).end();
 }
 
 export async function createUserController(req: Request, res: Response): Promise<void> {

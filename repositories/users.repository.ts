@@ -34,7 +34,7 @@ export async function findAllUsers(): Promise<User[]> {
 
 export async function findUserById(id: number): Promise<User | null> {
     const result = await pool.query<UserRow>(
-        'SELECT id, email, display_name, created_at FROM users WHERE id = $1',
+        'SELECT id, email, display_name, created_at FROM users WHERE id = CAST($1 AS BIGINT)',
         [id]
     );
 
@@ -60,11 +60,19 @@ export async function updateUser(
 ): Promise<UserWriteResult | null> {
     try {
         const result = await pool.query<UserRow>(
-            'UPDATE users SET email = COALESCE($1, email), display_name = COALESCE($2, display_name) WHERE id = $3 RETURNING id, email, display_name, created_at',
+            `UPDATE users
+             SET email = COALESCE($1, email), display_name = COALESCE($2, display_name)
+             WHERE id = CAST($3 AS BIGINT)
+             RETURNING id, email, display_name, created_at`,
             [email, displayName, id]
         );
         return result.rows.length === 0 ? null : toUser(result.rows[0]);
     } catch (error) {
         return handleWriteError(error);
     }
+}
+
+export async function deleteUser(id: number): Promise<boolean> {
+    const result = await pool.query('DELETE FROM users WHERE id = CAST($1 AS BIGINT)', [id]);
+    return result.rowCount === 1;
 }

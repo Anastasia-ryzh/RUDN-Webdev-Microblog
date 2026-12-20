@@ -1,4 +1,4 @@
-import { pool } from '../database.ts';
+import { pool } from '../../db/pool.ts';
 import type { User } from '../types.ts';
 
 interface UserRow {
